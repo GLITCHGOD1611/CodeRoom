@@ -7,7 +7,7 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 ## 📅 30-Day Project Timeline
 
 ### Week 1 (Days 1–7): Project Setup & Authentication
-- [ ] **Day 1: Project Setup** - Create Angular & Express project, connect both, GitHub repo, environment setup.
+- [-] **Day 1: Project Setup** - Create Angular & Express project, connect both, GitHub repo, environment setup.
 - [ ] **Day 2: MongoDB Setup** - Connect MongoDB Atlas, create User model, setup authentication routes.
 - [ ] **Day 3: Authentication API** - Register API, Login API, Password hashing (bcrypt), JWT token generation.
 - [ ] **Day 4: Angular Authentication** - Login page, Register page, Angular routing, authentication service.
