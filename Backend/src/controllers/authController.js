@@ -97,7 +97,7 @@ const loginUser = async (req, res) => {
         id: user._id,
         username: user.username,
         email: user.email,
-
+        number:user.number
       },
     });
 
@@ -109,7 +109,15 @@ const loginUser = async (req, res) => {
   }
 };
 
+const getProfile = async (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: req.user,
+  });
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  getProfile,
 };
