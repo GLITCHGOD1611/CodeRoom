@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 
 import { AuthLayout } from '../../shared/layouts/auth-layout/auth-layout';
-import { Login } from './pages/login/login';
+
 import { Register } from './pages/register/register';
+import { Login } from './pages/login/login';
 
 export const authRoutes: Routes = [
   {

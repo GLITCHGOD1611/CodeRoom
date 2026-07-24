@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI);
+    const conn = await mongoose.connect('mongodb+srv://viper_db_user:ViperStore2026Db@miniprojectcluster.zcsd9bv.mongodb.net/coderoom?retryWrites=true&w=majority&appName=MiniProjectCluster');
 
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {

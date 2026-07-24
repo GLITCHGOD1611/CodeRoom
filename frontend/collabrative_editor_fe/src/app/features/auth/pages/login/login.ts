@@ -1,17 +1,51 @@
 import { Component } from '@angular/core'; 
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { inject } from '@angular/core';
+
 
 
 @Component({
   selector: 'app-login',
-  imports: [MatFormFieldModule,MatInputModule,MatButtonModule,MatIconModule,MatCheckboxModule],
+  imports: [FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
   hidePassword = true;
+
+  private http = inject(HttpClient);
+  user = {
+    email: '',
+    password: '',
+  };
+  loginForm: any;
+
+  onSubmit() {
+
+  if (this.loginForm.invalid) {
+    return;
+  }
+
+  this.http.post(
+    'http://localhost:3000/api/auth/login',
+    this.loginForm.value
+  ).subscribe({
+
+    next: (res) => {
+      console.log('Success:', res);
+    },
+
+    error: (err) => {
+      console.log('Error:', err);
+    }
+
+  });
+
+}
+ 
+
+
+
+
 }
