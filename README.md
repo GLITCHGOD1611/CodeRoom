@@ -12,7 +12,7 @@ The visual identity and user interface guidelines for this project are strictly 
 * **Global Theme:** Dark Mode default
 *(Note to developers: Do not alter the core layout without consulting the Design Lead).*
 
-## 🚀 Deployment (Infrastructure Lead: Tejas)
+## 🚀 Deployment (Infrastructure Lead: Omkar)
 This project utilizes an automated CI/CD pipeline. 
 * **Frontend Hosting:** [Insert Vercel/Netlify Link Here]
 * **Backend Hosting:** [Insert Render/Railway Link Here]
