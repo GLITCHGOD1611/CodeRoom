@@ -1,7 +1,8 @@
-import { Component } from '@angular/core'; 
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Auth } from '../../../../services/auth';
 
 
 
@@ -12,6 +13,9 @@ import { inject } from '@angular/core';
   styleUrl: './login.scss',
 })
 export class Login {
+  constructor(private authservice:Auth){
+
+  }
   hidePassword = true;
 
   private http = inject(HttpClient);
@@ -19,31 +23,25 @@ export class Login {
     email: '',
     password: '',
   };
-  loginForm: any;
+
+ login(){
+  this.authservice.login(this.user).subscribe({
+    next :(res) =>{
+      console.log("login succsesfull ",res)
+    },
+    error : (err) =>
+    {
+      console.log('Error',err)
+    }
+  });
+ }
 
   onSubmit() {
-
-  if (this.loginForm.invalid) {
-    return;
+this.login()
+   
+    
   }
 
-  this.http.post(
-    'http://localhost:3000/api/auth/login',
-    this.loginForm.value
-  ).subscribe({
-
-    next: (res) => {
-      console.log('Success:', res);
-    },
-
-    error: (err) => {
-      console.log('Error:', err);
-    }
-
-  });
-
-}
- 
 
 
 
