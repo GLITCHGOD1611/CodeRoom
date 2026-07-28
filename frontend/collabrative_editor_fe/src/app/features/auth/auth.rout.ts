@@ -5,6 +5,7 @@ import { AuthLayout } from '../../shared/layouts/auth-layout/auth-layout';
 import { Register } from './pages/register/register';
 import { Login } from './pages/login/login';
 
+
 export const authRoutes: Routes = [
   {
     path: '',
@@ -18,6 +19,9 @@ export const authRoutes: Routes = [
         path: 'register',
         component: Register,
       },
+    
     ],
+    
   },
+   
 ];
