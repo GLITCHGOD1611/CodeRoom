@@ -3,7 +3,10 @@ const express = require("express");
 const router = express.Router();
 
 const protect = require("../middleware/authMiddleware");
-
+const validateRequest = require("../middleware/validateRequest");
+const {
+  createFileValidation,
+} = require("../validators/fileValidator");
 const {
   createFile,
   getWorkspaceFiles,
@@ -16,6 +19,8 @@ const {
 router.post(
   "/workspaces/:workspaceId/files",
   protect,
+  createFileValidation,
+  validateRequest,
   createFile
 );
 
