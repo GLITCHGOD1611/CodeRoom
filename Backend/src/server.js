@@ -1,14 +1,17 @@
-require("dotenv").config();
+const http = require("http");
 
 const app = require("./app");
+
 const connectDB = require("./config/db");
+
+require("dotenv").config();
+
+connectDB();
+
+const server = http.createServer(app);
 
 const PORT = process.env.PORT || 5000;
 
-// Connect Database
-connectDB();
-
-// Start Server
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

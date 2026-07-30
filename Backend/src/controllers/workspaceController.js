@@ -95,7 +95,7 @@ const updateWorkspace = async (req, res) => {
         message: "Access denied",
       });
     }
-
+    
     workspace.name = req.body.name || workspace.name;
     workspace.description =
       req.body.description || workspace.description;
