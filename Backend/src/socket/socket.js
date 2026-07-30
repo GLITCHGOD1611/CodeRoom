@@ -1,4 +1,5 @@
 const { Server } = require("socket.io");
+const registerWorkspaceEvents = require('./workspaceSocket');
 
 let io;
 
@@ -10,10 +11,8 @@ const initializeSocket = (server) => {
       credentials: true,
     },
   });
-
-  io.on("connection", (socket) => {
-    console.log(`✅ User Connected : ${socket.id}`);
-  });
+  
+    registerWorkspaceEvents(io);
 
   return io;
 };
