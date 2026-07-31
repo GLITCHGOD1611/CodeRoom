@@ -1,9 +1,26 @@
 /* You can add global styles to this file, and also import other style files */
-
+@import "bootstrap/dist/css/bootstrap.min.css";
 
 *{
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: "Poppins", sans-serif;
+}
+.glass-element {
+  /* 1. Semi-transparent background for the glass surface */
+  background: rgba(255, 255, 255, 0.15); 
+  
+  /* 2. The blur effect applied to whatever is BEHIND the element */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); /* Safari support */
+  
+  /* 3. A thin, bright border to simulate the glass edge reflection */
+  border: 1px solid rgba(255, 255, 255, 0.25); 
+  
+  /* 4. A soft shadow to separate the glass layer from the background */
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+  
+  /* Optional: Smooth corners look best with glass */
+  border-radius: 16px; 
 }

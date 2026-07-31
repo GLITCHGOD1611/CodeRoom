@@ -1,0 +1,36 @@
+.outer{
+     height: calc(100vh - 200px); /* subtract navbar height */
+    position: relative;
+}
+.empty-state {
+  
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  text-align: center;
+  font-size:14px;
+
+}
+.empty-state h2{
+font-size: 60px;
+}
+.empty-state h3{
+    font-size: 30px;
+
+}
+.empty-state button{
+     background: linear-gradient(to right, #408A71,#0C6742);
+    color: #FFFFFF;
+    font-size: 20px;
+   padding: 10px 20px;
+   border-radius: 40px;
+    font-weight: 600;
+}
+.empty-state button:hover{
+     background: linear-gradient(90deg , #B0E4CC);
+    color: #091413;
+    font-size: 20px;
+   transition: .3 ease-in-out;
+}

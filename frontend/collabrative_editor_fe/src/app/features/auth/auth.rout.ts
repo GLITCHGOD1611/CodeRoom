@@ -19,9 +19,10 @@ export const authRoutes: Routes = [
         path: 'register',
         component: Register,
       },
-    
     ],
     
+    
   },
-   
+
+ 
 ];

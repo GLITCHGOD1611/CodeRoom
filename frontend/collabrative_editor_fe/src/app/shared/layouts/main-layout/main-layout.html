@@ -1,2 +1,24 @@
-<p>main-layout works!</p>
-<button (click)="logout()">logout</button>
+<div class="outer">
+
+    <app-navbar></app-navbar>
+
+
+
+<div class="main-container">
+
+  <as-split direction="horizontal">
+
+    <as-split-area [size]="20" style="margin-left: 12px; ">
+      <app-sidebar></app-sidebar>
+    </as-split-area>
+
+    <as-split-area id="content_area" [size]="80" >
+      <div class="content">
+        <router-outlet></router-outlet>
+      </div>
+    </as-split-area>
+
+  </as-split>
+
+</div>
+</div>
