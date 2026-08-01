@@ -7,20 +7,20 @@ import { Storage } from '../../../../core/services/storage';
 import { Router } from '@angular/router';
 
 
-                                                                                                         
+
 
 @Component({
   selector: 'app-login',
   imports: [FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
-}) 
+})
 export class Login {
-  
-  constructor(private authservice:Auth,
-    private storage : Storage,
-    private router : Router
-  ){}
+
+  constructor(private authservice: Auth,
+    private storage: Storage,
+    private router: Router
+  ) { }
   hidePassword = true;
 
   private http = inject(HttpClient);
@@ -29,30 +29,29 @@ export class Login {
     password: '',
   };
 
- login(){
-  this.authservice.login(this.user).subscribe({
-    next :(res : any) =>{
-      console.log("login succsesfull ",res);
-      this.storage.saveToken(res.token);
-      this.storage.saveUser(res.user);
-      this.router.navigate(['/dashboard'],
-      {
-        replaceUrl:true
-      })
-
-    },
-    error : (err) =>
-    {
-      console.log('Error',err)
-    }
-  });
- }
-
-  onSubmit() {
-this.login()
+  login() {
+    this.authservice.login(this.user).subscribe({
+      next: (res: any) => {
+        console.log("login succsesfull ", res);
+        this.storage.saveToken(res.token);
+        this.storage.saveUser(res.user);
+        
+        this.router.navigate(['/dashboard']).then(success => {
+          console.log('Navigation:', success);
+        });
+        
+      },
+      error: (err) => {
+        console.log('Error', err)
+      }
+    });
   }
 
-  
+  onSubmit() {
+    this.login()
+  }
+
+
 
 
 

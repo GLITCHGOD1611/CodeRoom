@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import {MainLayout} from '../../shared/layouts/main-layout/main-layout'
 import { Dashboard } from './pages/dashboard/dashboard';
 import { authGuard } from '../../core/guards/auth-guard';
+import { WorkspaceCard } from '../../shared/components/workspace-card/workspace-card';
 
 export const dashboardRouter:Routes = [{
     path:'',
@@ -12,6 +13,10 @@ export const dashboardRouter:Routes = [{
             path:'dashboard',
             component:Dashboard
             
+        },
+        {
+            path:'workplace',
+            component:WorkspaceCard
         }
     ]
 

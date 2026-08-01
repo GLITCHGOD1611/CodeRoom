@@ -16,7 +16,7 @@ export class Storage {
     return localStorage.getItem('token');
   }
 
-  ewmoveToken(): void {
+  removeToken(): void {
     localStorage.removeItem('token');
 
   }

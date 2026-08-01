@@ -1,0 +1,68 @@
+.sidebar {
+    height: 670px;
+    background-color: transparent;
+    backdrop-filter: blur(90px);
+
+    border: 2px solid #1B4036;
+    border-radius: 40px;
+    width: 100%;
+
+
+}
+
+.content {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    top: 70px;
+
+
+}
+
+.content a {
+    text-decoration: none;
+    color: white;
+    font-size: 1.25rem;
+    text-align: left;
+    width: 100px;
+}
+
+.for_left {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: auto;
+
+}
+
+.for_left a {
+
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: white;
+    text-decoration: none;
+    z-index: 2;
+
+}
+
+
+
+.for_left a.active {
+    background: #8CDBBE;
+    color: #16322B;
+    font-weight: 600;
+}
+
+span {
+    padding: 12px 10px;
+    border-radius: 40px;
+
+
+}
+
+.for_left span:hover {
+    background: #2E6F61;
+    transition: .3s;
+}

@@ -1,4 +1,7 @@
+const File = require("../models/File");
+
 const onlineUsers = new Map();
+const saveTimers = new Map();
 
 const registerWorkspaceEvents = (io) => {
   io.on("connection", (socket) => {
@@ -47,22 +50,9 @@ const registerWorkspaceEvents = (io) => {
 
       console.log(`User ${userId} left workspace ${workspaceId}`);
     });
-     /**
- * Live Code Sync
- */
-socket.on("code-change", ({ workspaceId, fileId, content }) => {
-
-  socket.to(workspaceId).emit("code-updated", {
-    fileId,
-    content,
-    updatedBy: socket.user._id,
-    timestamp: new Date(),
-  });
-
-});
 
     /**
-     * Test Message
+     * Workspace Chat
      */
     socket.on("workspace-message", ({ workspaceId, message }) => {
       io.to(workspaceId).emit("workspace-message", {
@@ -71,6 +61,41 @@ socket.on("code-change", ({ workspaceId, fileId, content }) => {
         message,
         timestamp: new Date(),
       });
+    });
+
+    /**
+     * Live Code Synchronization
+     */
+    socket.on("code-change", ({ workspaceId, fileId, content }) => {
+      // Send changes to everyone except sender
+      socket.to(workspaceId).emit("code-updated", {
+        fileId,
+        content,
+        updatedBy: socket.user._id,
+        timestamp: new Date(),
+      });
+
+      // Reset previous timer
+      if (saveTimers.has(fileId)) {
+        clearTimeout(saveTimers.get(fileId));
+      }
+
+      // Save after 2 seconds of inactivity
+      const timer = setTimeout(async () => {
+        try {
+          await File.findByIdAndUpdate(fileId, {
+            content,
+          });
+
+          console.log(`💾 Auto Saved File: ${fileId}`);
+        } catch (error) {
+          console.error("Auto Save Error:", error.message);
+        }
+
+        saveTimers.delete(fileId);
+      }, 2000);
+
+      saveTimers.set(fileId, timer);
     });
 
     /**
