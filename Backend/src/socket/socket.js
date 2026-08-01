@@ -1,4 +1,5 @@
 const { Server } = require("socket.io");
+const socketAuth = require("./socketAuth");
 const registerWorkspaceEvents = require('./workspaceSocket');
 
 let io;
@@ -11,6 +12,7 @@ const initializeSocket = (server) => {
       credentials: true,
     },
   });
+  io.use(socketAuth);
   
     registerWorkspaceEvents(io);
 
