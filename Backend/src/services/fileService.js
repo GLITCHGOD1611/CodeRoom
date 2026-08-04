@@ -22,6 +22,7 @@ const createFile = async (workspaceId, userId, fileData) => {
   if (!isOwner && !isMember) {
     throw new Error("Access denied");
   }
+  
 
   const file = await File.create({
     name: fileData.name,
