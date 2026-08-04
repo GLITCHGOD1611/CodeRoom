@@ -7,7 +7,7 @@ import { SplitAreaComponent, SplitComponent } from 'angular-split';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet,Navbar,Sidebar,SplitComponent, SplitAreaComponent,RouterLink],
+  imports: [RouterOutlet,Navbar,Sidebar,SplitComponent, SplitAreaComponent],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
 })

@@ -11,9 +11,13 @@ import { WorkspaceResponse } from '../models/workspace-response.model';
 export class WorkspaceService {
   http = inject(HttpClient)
 private readonly workspaceUrl = `${envoironment.base_api}/api/workspaces`;
-
+private readonly creteWorkspaceUrl = `${envoironment.base_api}/api/workspaces`;
   getAllWorkspaces(){
     return this.http.get<WorkspaceResponse>(this.workspaceUrl);
+  }
+  createWorkspace(data : any){
+    return this.http.post(this.creteWorkspaceUrl,data);
+
   }
 
 }

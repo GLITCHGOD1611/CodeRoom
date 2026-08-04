@@ -2,7 +2,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { WorkspaceService } from '../../../workspace/services/workspace';
 import { WorkspaceCard } from '../../../../shared/components/workspace-card/workspace-card';
 import { Workspace } from '../../../workspace/models/workspace.model';
-
+import { CreateWorkspaceDialog } from '../../../workspace/components/create-workspace-dialog/create-workspace-dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 
 @Component({
@@ -17,7 +18,22 @@ export class Dashboard implements OnInit{
    this.getAllWorkspace()
   }
 
-  workspaceService = inject(WorkspaceService)
+  workspaceService = inject(WorkspaceService);
+  dialog = inject(MatDialog);
+
+  openCreateWorkspaceDialog() {
+const dialogRef = this.dialog.open(CreateWorkspaceDialog, {
+  panelClass: 'glass-dialog'
+});
+ dialogRef.afterClosed().subscribe((result) => {
+  console.log(result);
+  if (result) {
+  
+  this.getAllWorkspace();
+}
+});
+
+}
  
  workspaces: Workspace[] = [];
 

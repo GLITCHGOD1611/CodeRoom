@@ -1,1 +1,39 @@
-<p>create-workspace-dialog works!</p>
+<div class="outer">
+
+  <h2>Create Workspace</h2>
+
+  <form (ngSubmit)="createWorkspace()">
+
+    <div>
+
+
+      <input type="text" name="name" [(ngModel)]="workspace.name" placeholder="Workspace Name">
+    </div>
+
+    <br>
+
+    <div>
+
+      <textarea name="description" [(ngModel)]="workspace.description" rows="4" placeholder="Description">
+</textarea>
+    </div>
+
+    <br>
+    <div class="buttons">
+
+      <button type="button">
+        Cancel
+      </button>
+      <button type="submit" [disabled]="loading">
+        @if (loading) {
+        Creating...
+        } @else {
+        Create
+        }
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

@@ -12,6 +12,11 @@ export const authRoutes: Routes = [
     component: AuthLayout,
     children: [
       {
+        path : '',
+        redirectTo:'login',
+        pathMatch: 'full'
+      },
+      {
         path: 'login',
         component: Login,
       },

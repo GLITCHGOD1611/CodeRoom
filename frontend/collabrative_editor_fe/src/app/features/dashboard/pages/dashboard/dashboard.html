@@ -10,8 +10,33 @@
 
       <p>Create a workspace to start collaborating with your team.</p>
 
-      <button>Create workspace</button>
+      <button (click)="openCreateWorkspaceDialog()">
+   + Create Workspace 
+</button>
   </div>
+@for (workspace of workspaces; track workspace._id) {
+
+  <app-workspace-card
+    [workspace]="workspace">
+  </app-workspace-card>
 
 }
+}@else{ 
+  <div class="buttons">
+  <button (click)="openCreateWorkspaceDialog()">+ Create Workspace </button>
+</div>
+
+<div class="outercard">
+  <div class="title">
+<h1>All Workspaces</h1>
+  </div>
+  <div class="content">
+    
+  </div>
+</div>
+ 
+
+}
+
+
 </div>

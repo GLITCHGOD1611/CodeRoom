@@ -1,0 +1,56 @@
+.outer{
+    height: 500px;
+    width: 400px;
+
+backdrop-filter: blur(50px);
+border: 2px solid #ffffff1a;
+border-radius: 40px;
+display: flex;
+
+align-items: center;
+flex-direction: column;
+
+padding: 20px;
+}
+h2{
+    padding: 2px;
+    margin-top: 20px;
+    margin-bottom: 40px;
+    font-weight: 800;
+    font-size: 2.25rem;
+}
+form{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    
+}
+input,textarea{
+    width: 100%;
+    height: 40px;
+    border-radius: 40px;
+    background-color: #ffffff1a;
+    color: #ffffff;
+    border: none;
+    padding: 10px;
+
+}
+textarea{
+    height: 13rem;
+}
+.buttons{
+    display: flex;
+    justify-content: space-around;
+
+}
+button{
+    padding: 12px 10px;
+    width: 40%;
+    border-radius: 40px;
+    background:linear-gradient(to right, #408A71,#0C6742);
+}
+button:hover{
+     background:linear-gradient(to right,#0C6742);
+
+
+}

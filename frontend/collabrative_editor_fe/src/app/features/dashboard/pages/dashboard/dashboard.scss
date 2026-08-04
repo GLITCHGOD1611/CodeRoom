@@ -1,8 +1,11 @@
 .outer{
-     height: calc(100vh - 200px); /* subtract navbar height */
+     height: calc(100vh - 150px); /* subtract navbar height */
     position: relative;
+    overflow: hidden;
 }
 .empty-state {
+  display: flex;
+  flex-direction: column;
   
   position: absolute;
   top: 50%;
@@ -29,8 +32,55 @@ font-size: 60px;
     font-weight: 600;
 }
 .empty-state button:hover{
-     background: linear-gradient(90deg , #B0E4CC);
+     background: linear-gradient(90deg , #0C6742);
     color: #091413;
     font-size: 20px;
    transition: .3 ease-in-out;
+}
+
+ button{
+   
+     background-color: transparent;
+     backdrop-filter: blur(90px);
+     border: 1px solid linear-gradient(to right, #408A71,#0C6742);
+    color: #FFFFFF;
+    font-size: 15px;
+   padding: 5px 10px;
+   border-radius: 20px;
+    font-weight: 600;
+    float: right;
+}
+ button:hover{
+     background: linear-gradient(90deg , #0C6742);
+    
+   
+   transition: .3 ease-in-out;
+}
+
+.outercard{
+    height: 800px;
+    background-color: red;
+    margin-top: 30px;
+    padding: 20px;
+}
+.title{
+    text-align: center;
+    height: 10%;
+    background-color: yellow;
+}
+
+/* Hide scrollbar for Chrome, Edge, Safari */
+.cardContainer::-webkit-scrollbar {
+  display: none;
+   /* Hide scrollbar for Firefox */
+  scrollbar-width: none;
+
+  /* Hide scrollbar for IE & Edge */
+  -ms-overflow-style: none;
+ 
+}
+
+.buttons{
+    display: flex;
+  
 }
