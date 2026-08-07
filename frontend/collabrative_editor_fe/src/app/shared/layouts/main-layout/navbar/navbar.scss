@@ -34,3 +34,14 @@
 nav a{
   color: white !important;
 }
+#input{
+  background-color: transparent !important;
+  border: 1px solid #ffffff1a;
+  color: #FFFFFF;
+  
+}
+#input:focus{
+ 
+   outline: none;
+    box-shadow: none;
+}

@@ -14,13 +14,7 @@
    + Create Workspace 
 </button>
   </div>
-@for (workspace of workspaces; track workspace._id) {
 
-  <app-workspace-card
-    [workspace]="workspace">
-  </app-workspace-card>
-
-}
 }@else{ 
   <div class="buttons">
   <button (click)="openCreateWorkspaceDialog()">+ Create Workspace </button>
@@ -31,7 +25,13 @@
 <h1>All Workspaces</h1>
   </div>
   <div class="content">
-    
+    @for (workspace of workspaces; track workspace._id) {
+
+  <app-workspace-card
+    [workspace]="workspace">
+  </app-workspace-card>
+
+}
   </div>
 </div>
  

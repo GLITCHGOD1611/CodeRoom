@@ -57,9 +57,16 @@ body {
   border-radius: 16px; 
 }
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; 
+color: #87d3a3a6;}
 
 .glass-dialog .mat-mdc-dialog-surface {
   background: transparent !important;
   box-shadow: none !important;
+}
+
+/* Global placeholder color */
+::placeholder {
+    color: #87d3a3a6 !important;
+    opacity: 1;
 }

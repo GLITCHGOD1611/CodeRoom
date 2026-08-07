@@ -45,7 +45,7 @@ font-size: 60px;
      border: 1px solid linear-gradient(to right, #408A71,#0C6742);
     color: #FFFFFF;
     font-size: 15px;
-   padding: 5px 10px;
+   padding: 10px 10px;
    border-radius: 20px;
     font-weight: 600;
     float: right;
@@ -58,29 +58,47 @@ font-size: 60px;
 }
 
 .outercard{
-    height: 800px;
-    background-color: red;
-    margin-top: 30px;
+    height: min(800px, 100vh);
+   
+    margin-top: 10px;
     padding: 20px;
+    overflow: hidden;
+   /* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    display: none;
+}
+
+/* Firefox */
+* {
+    scrollbar-width: none;
+}
+
+/* IE and old Edge */
+* {
+    -ms-overflow-style: none;
+}
 }
 .title{
+    display: flex;
+    justify-content: center;
+    align-items: center;
     text-align: center;
-    height: 10%;
-    background-color: yellow;
+    font-weight: 800;
+    height: 8%;
+    background-color: transparent;
 }
 
-/* Hide scrollbar for Chrome, Edge, Safari */
-.cardContainer::-webkit-scrollbar {
-  display: none;
-   /* Hide scrollbar for Firefox */
-  scrollbar-width: none;
 
-  /* Hide scrollbar for IE & Edge */
-  -ms-overflow-style: none;
- 
-}
 
 .buttons{
     display: flex;
   
+}
+.content{
+    margin-top: 10px;
+    height: 60%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    overflow-y: auto;
 }
