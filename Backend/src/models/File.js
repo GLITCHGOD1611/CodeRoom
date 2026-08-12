@@ -8,7 +8,7 @@ const fileSchema = new mongoose.Schema(
       trim: true,
       maxlength: 100,
     },
-      
+
     language: {
       type: String,
       required: [true, "Programming language is required"],
@@ -40,6 +40,16 @@ const fileSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+    },
+
+    version: {
+      type: Number,
+      default: 0,
+    },
+
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
     },
   },
   {

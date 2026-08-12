@@ -1,76 +1,74 @@
 const File = require("../models/File");
 
+const {
+  checkWorkspaceMembership,
+  checkFileAccess,
+} = require("../middleware/socketWorkspaceAuth");
+
+/*
+|--------------------------------------------------------------------------
+| Online Users
+|--------------------------------------------------------------------------
+*/
+
 const onlineUsers = new Map();
+
+/*
+|--------------------------------------------------------------------------
+| Auto Save Timers
+|--------------------------------------------------------------------------
+*/
+
 const saveTimers = new Map();
 
-/**
- * Get unique online users inside a workspace
- *
- * Multiple sockets/tabs belonging to the same user
- * should appear as only ONE online user.
- */
+/*
+|--------------------------------------------------------------------------
+| Get Online Users
+|--------------------------------------------------------------------------
+*/
+
 const getWorkspaceOnlineUsers = (workspaceId) => {
-  const users = new Map();
+  const users = [];
 
   for (const [socketId, userData] of onlineUsers.entries()) {
     if (userData.workspaceId === workspaceId) {
-      users.set(userData.userId, {
+      users.push({
+        socketId,
         userId: userData.userId,
       });
     }
   }
 
-  return Array.from(users.values());
+  return users;
 };
 
-/**
- * Check whether the user still has another
- * socket connected to the same workspace.
- */
-const userHasOtherConnectionInWorkspace = (
-  userId,
-  workspaceId,
-  currentSocketId
-) => {
-  for (const [socketId, userData] of onlineUsers.entries()) {
-    if (
-      socketId !== currentSocketId &&
-      userData.userId === userId &&
-      userData.workspaceId === workspaceId
-    ) {
-      return true;
-    }
-  }
-  return false;
-};
-
-/**
- * Register Workspace Socket Events
- */
+/*
+|--------------------------------------------------------------------------
+| Register Workspace Socket Events
+|--------------------------------------------------------------------------
+*/
 
 const registerWorkspaceEvents = (io) => {
   io.on("connection", (socket) => {
     console.log(`✅ User Connected: ${socket.id}`);
 
-    /**
-     * =====================================================
-     * JOIN WORKSPACE
-     * =====================================================
-     */
-    socket.on("join-workspace", ({ workspaceId }) => {
+    /*
+    |--------------------------------------------------------------------------
+    | Join Workspace
+    |--------------------------------------------------------------------------
+    */
+
+    socket.on("join-workspace", async ({ workspaceId }) => {
       try {
-        if (!workspaceId) {
-          return socket.emit("socket-error", {
-            message: "Workspace ID is required",
-          });
-        }
+        await checkWorkspaceMembership(
+          socket,
+          workspaceId
+        );
 
         const userId = socket.user._id.toString();
 
-        // Join Socket.IO room
         socket.join(workspaceId);
 
-        // Store online connection
         onlineUsers.set(socket.id, {
           userId,
           workspaceId,
@@ -80,421 +78,468 @@ const registerWorkspaceEvents = (io) => {
           `🏠 User ${userId} joined workspace ${workspaceId}`
         );
 
-        // Get current online users
-        const onlineUsersInWorkspace =
+        const users =
           getWorkspaceOnlineUsers(workspaceId);
 
-        // Send current users to the newly joined client
-        socket.emit("online-users", {
-          workspaceId,
-          onlineUsers: onlineUsersInWorkspace,
-        });
+        /*
+        | Send to everyone except sender
+        */
 
-        // Notify everyone else
         socket.to(workspaceId).emit("user-joined", {
           userId,
-          onlineUsers: onlineUsersInWorkspace,
+          onlineUsers: users,
         });
+
+        /*
+        | Send current users to sender
+        */
+
+        socket.emit("online-users", {
+          workspaceId,
+          onlineUsers: users,
+        });
+
       } catch (error) {
         console.error(
           "Join Workspace Error:",
           error.message
         );
+
+        socket.emit("socket-error", {
+          event: "join-workspace",
+          message: error.message,
+        });
       }
     });
 
-    /**
-     * =====================================================
-     * LEAVE WORKSPACE
-     * =====================================================
-     */
-    socket.on("leave-workspace", ({ workspaceId }) => {
+    /*
+    |--------------------------------------------------------------------------
+    | Leave Workspace
+    |--------------------------------------------------------------------------
+    */
+
+    socket.on("leave-workspace", async ({ workspaceId }) => {
       try {
-        if (!workspaceId) {
-          return;
-        }
+        await checkWorkspaceMembership(
+          socket,
+          workspaceId
+        );
 
         const userId = socket.user._id.toString();
 
-        // Check if user has another connection
-        const hasOtherConnection =
-          userHasOtherConnectionInWorkspace(
-            userId,
-            workspaceId,
-            socket.id
-          );
-
-        // Leave Socket.IO room
         socket.leave(workspaceId);
 
-        // Remove current socket from online users
         onlineUsers.delete(socket.id);
+
+        const users =
+          getWorkspaceOnlineUsers(workspaceId);
+
+        io.to(workspaceId).emit("user-left", {
+          userId,
+          onlineUsers: users,
+        });
 
         console.log(
           `🚪 User ${userId} left workspace ${workspaceId}`
         );
 
-        // If another tab is still connected,
-        // user should remain online.
-        if (hasOtherConnection) {
-          console.log(
-            `🟢 User ${userId} still has another connection`
-          );
-
-          return;
-        }
-
-        const remainingUsers =
-          getWorkspaceOnlineUsers(workspaceId);
-
-        // Notify remaining users
-        socket.to(workspaceId).emit("user-left", {
-          userId,
-          onlineUsers: remainingUsers,
-        });
       } catch (error) {
-        console.error(
-          "Leave Workspace Error:",
-          error.message
-        );
+        socket.emit("socket-error", {
+          event: "leave-workspace",
+          message: error.message,
+        });
       }
     });
 
-    /**
-     * =====================================================
-     * WORKSPACE CHAT
-     * =====================================================
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Workspace Chat
+    |--------------------------------------------------------------------------
+    */
+
     socket.on(
       "workspace-message",
-      ({ workspaceId, message }) => {
+      async ({ workspaceId, message }) => {
         try {
-          if (!workspaceId || !message) {
-            return socket.emit("socket-error", {
-              message:
-                "Workspace ID and message are required",
-            });
-          }
+          await checkWorkspaceMembership(
+            socket,
+            workspaceId
+          );
 
-          const userId =
-            socket.user._id.toString();
+          if (!message || !message.trim()) {
+            return;
+          }
 
           io.to(workspaceId).emit(
             "workspace-message",
             {
               sender: socket.user.username,
-              userId,
-              message,
+              userId: socket.user._id,
+              message: message.trim(),
               timestamp: new Date(),
             }
           );
 
-          console.log(
-            `💬 Message sent by ${userId} in ${workspaceId}`
-          );
         } catch (error) {
-          console.error(
-            "Workspace Message Error:",
-            error.message
-          );
+          socket.emit("socket-error", {
+            event: "workspace-message",
+            message: error.message,
+          });
         }
       }
     );
 
-    /**
-     * =====================================================
-     * TYPING STARTED
-     * =====================================================
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Typing Started
+    |--------------------------------------------------------------------------
+    */
+
     socket.on(
       "typing-start",
-      ({ workspaceId, fileId }) => {
+      async ({ workspaceId, fileId }) => {
         try {
-          if (!workspaceId || !fileId) {
-            return;
-          }
+          await checkFileAccess(
+            socket,
+            workspaceId,
+            fileId
+          );
 
           const userId =
             socket.user._id.toString();
 
-          socket
-            .to(workspaceId)
-            .emit("typing-started", {
+          socket.to(workspaceId).emit(
+            "typing-started",
+            {
               userId,
               fileId,
-            });
+            }
+          );
 
-          console.log(
-            `⌨️ User ${userId} started typing in workspace ${workspaceId}`
-          );
         } catch (error) {
-          console.error(
-            "Typing Start Error:",
-            error.message
-          );
+          socket.emit("socket-error", {
+            event: "typing-start",
+            message: error.message,
+          });
         }
       }
     );
 
-    /**
-     * =====================================================
-     * TYPING STOPPED
-     * =====================================================
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Typing Stopped
+    |--------------------------------------------------------------------------
+    */
+
     socket.on(
       "typing-stop",
-      ({ workspaceId, fileId }) => {
+      async ({ workspaceId, fileId }) => {
         try {
-          if (!workspaceId || !fileId) {
-            return;
-          }
+          await checkFileAccess(
+            socket,
+            workspaceId,
+            fileId
+          );
 
           const userId =
             socket.user._id.toString();
 
-          socket
-            .to(workspaceId)
-            .emit("typing-stopped", {
+          socket.to(workspaceId).emit(
+            "typing-stopped",
+            {
               userId,
               fileId,
-            });
+            }
+          );
 
-          console.log(
-            `🛑 User ${userId} stopped typing in workspace ${workspaceId}`
-          );
         } catch (error) {
-          console.error(
-            "Typing Stop Error:",
-            error.message
-          );
+          socket.emit("socket-error", {
+            event: "typing-stop",
+            message: error.message,
+          });
         }
       }
     );
 
-    /**
-     * =====================================================
-     * LIVE CODE SYNCHRONIZATION
-     * =====================================================
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Code Change
+    |--------------------------------------------------------------------------
+    */
+
     socket.on(
       "code-change",
-      ({ workspaceId, fileId, content }) => {
+      async ({
+        workspaceId,
+        fileId,
+        content,
+        version,
+      }) => {
         try {
+          /*
+          | Check workspace + file access
+          */
+
+          const file = await checkFileAccess(
+            socket,
+            workspaceId,
+            fileId
+          );
+
+          const currentVersion =
+            file.version || 0;
+
+          /*
+          |--------------------------------------------------------------------------
+          | Version Conflict Check
+          |--------------------------------------------------------------------------
+          */
+
           if (
-            !workspaceId ||
-            !fileId ||
-            content === undefined
+            version !== undefined &&
+            version !== currentVersion
           ) {
-            return socket.emit("socket-error", {
-              message:
-                "Workspace ID, file ID and content are required",
+            socket.emit("code-conflict", {
+              fileId,
+              serverVersion: currentVersion,
+              serverContent: file.content,
             });
+
+            console.log(
+              `⚠️ Version conflict for file ${fileId}`
+            );
+
+            return;
           }
 
-          const userId =
-            socket.user._id.toString();
+          /*
+          |--------------------------------------------------------------------------
+          | Broadcast Code Change
+          |--------------------------------------------------------------------------
+          */
 
-          /**
-           * Send code change to everyone
-           * except the sender.
-           */
-          socket
-            .to(workspaceId)
-            .emit("code-updated", {
+          socket.to(workspaceId).emit(
+            "code-updated",
+            {
               fileId,
               content,
-              updatedBy: userId,
+              version: currentVersion,
+              updatedBy: socket.user._id,
               timestamp: new Date(),
-            });
+            }
+          );
 
-          /**
-           * Clear previous auto-save timer
-           */
-          if (saveTimers.has(fileId)) {
+          /*
+          |--------------------------------------------------------------------------
+          | Cancel Previous Save Timer
+          |--------------------------------------------------------------------------
+          */
+
+          const timerKey = `${socket.user._id}_${fileId}`;
+
+          if (saveTimers.has(timerKey)) {
             clearTimeout(
-              saveTimers.get(fileId)
+              saveTimers.get(timerKey)
             );
           }
 
-          /**
-           * Save after 2 seconds of inactivity
-           */
-          const timer = setTimeout(async () => {
-            try {
-              await File.findByIdAndUpdate(
-                fileId,
-                {
-                  content,
+          /*
+          |--------------------------------------------------------------------------
+          | Auto Save After 2 Seconds
+          |--------------------------------------------------------------------------
+          */
+
+          const timer = setTimeout(
+            async () => {
+              try {
+                const updatedFile =
+                  await File.findOneAndUpdate(
+                    {
+                      _id: fileId,
+                      workspace: workspaceId,
+                      version: currentVersion,
+                    },
+                    {
+                      $set: {
+                        content,
+                        updatedBy:
+                          socket.user._id,
+                      },
+                      $inc: {
+                        version: 1,
+                      },
+                    },
+                    {
+                      new: true,
+                    }
+                  );
+
+                /*
+                |--------------------------------------------------------------------------
+                | Save Conflict
+                |--------------------------------------------------------------------------
+                */
+
+                if (!updatedFile) {
+                  const latestFile =
+                    await File.findOne({
+                      _id: fileId,
+                      workspace: workspaceId,
+                    });
+
+                  socket.emit(
+                    "code-conflict",
+                    {
+                      fileId,
+                      serverVersion:
+                        latestFile?.version || 0,
+                      serverContent:
+                        latestFile?.content || "",
+                    }
+                  );
+
+                  console.log(
+                    `⚠️ Auto-save conflict: ${fileId}`
+                  );
+
+                  return;
                 }
-              );
 
-              console.log(
-                `💾 Auto Saved File: ${fileId}`
-              );
-            } catch (error) {
-              console.error(
-                "Auto Save Error:",
-                error.message
-              );
-            }
+                /*
+                |--------------------------------------------------------------------------
+                | Save Successful
+                |--------------------------------------------------------------------------
+                */
 
-            saveTimers.delete(fileId);
-          }, 2000);
+                io.to(workspaceId).emit(
+                  "file-saved",
+                  {
+                    fileId,
+                    version:
+                      updatedFile.version,
+                    updatedBy:
+                      socket.user._id,
+                    timestamp: new Date(),
+                  }
+                );
 
-          saveTimers.set(fileId, timer);
+                console.log(
+                  `💾 File Saved: ${fileId} | Version: ${updatedFile.version}`
+                );
 
-          console.log(
-            `📝 Code changed by ${userId}`
+              } catch (error) {
+                console.error(
+                  "❌ Auto Save Error:",
+                  error.message
+                );
+
+                socket.emit("socket-error", {
+                  event: "code-change",
+                  message:
+                    "Failed to save file",
+                });
+              }
+
+              saveTimers.delete(timerKey);
+            },
+            2000
           );
+
+          saveTimers.set(
+            timerKey,
+            timer
+          );
+
         } catch (error) {
           console.error(
             "Code Change Error:",
             error.message
           );
+
+          socket.emit("socket-error", {
+            event: "code-change",
+            message: error.message,
+          });
         }
       }
     );
 
-    /**
-     * =====================================================
-     * CURSOR POSITION
-     * =====================================================
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Cursor Move
+    |--------------------------------------------------------------------------
+    */
+
     socket.on(
       "cursor-move",
-      ({ workspaceId, fileId, position }) => {
+      async ({
+        workspaceId,
+        fileId,
+        position,
+      }) => {
         try {
-          if (
-            !workspaceId ||
-            !fileId ||
-            !position
-          ) {
-            return;
-          }
+          await checkFileAccess(
+            socket,
+            workspaceId,
+            fileId
+          );
 
           const userId =
             socket.user._id.toString();
 
-          socket
-            .to(workspaceId)
-            .emit("cursor-updated", {
+          socket.to(workspaceId).emit(
+            "cursor-updated",
+            {
               userId,
               fileId,
               position,
               timestamp: new Date(),
-            });
+            }
+          );
 
-          console.log(
-            `🖱️ User ${userId} moved cursor in workspace ${workspaceId}`
-          );
         } catch (error) {
-          console.error(
-            "Cursor Move Error:",
-            error.message
-          );
+          socket.emit("socket-error", {
+            event: "cursor-move",
+            message: error.message,
+          });
         }
       }
     );
 
-    /**
-     * =====================================================
-     * DISCONNECT
-     * =====================================================
-     */
-    socket.on("disconnect", (reason) => {
-      try {
-        const userData =
-          onlineUsers.get(socket.id);
+    /*
+    |--------------------------------------------------------------------------
+    | Disconnect
+    |--------------------------------------------------------------------------
+    */
 
-        /**
-         * Socket may disconnect before
-         * joining a workspace.
-         */
-        if (!userData) {
-          console.log(
-            `❌ Socket Disconnected: ${socket.id}`
-          );
+    socket.on("disconnect", () => {
+      const user =
+        onlineUsers.get(socket.id);
 
-          console.log(`Reason: ${reason}`);
-
-          return;
-        }
-
-        const {
-          userId,
-          workspaceId,
-        } = userData;
-
-        /**
-         * Check if same user still has
-         * another tab/socket in workspace.
-         */
-        const hasOtherConnection =
-          userHasOtherConnectionInWorkspace(
-            userId,
-            workspaceId,
-            socket.id
-          );
-
-        /**
-         * Remove disconnected socket
-         */
+      if (user) {
         onlineUsers.delete(socket.id);
 
-        console.log(
-          `❌ Socket Disconnected: ${socket.id}`
-        );
-
-        console.log(
-          `User: ${userId}`
-        );
-
-        console.log(
-          `Workspace: ${workspaceId}`
-        );
-
-        console.log(
-          `Reason: ${reason}`
-        );
-
-        /**
-         * Another browser tab is still connected.
-         *
-         * Therefore the user is STILL online.
-         */
-        if (hasOtherConnection) {
-          console.log(
-            `🟢 User ${userId} still has another connection`
-          );
-
-          return;
-        }
-
-        /**
-         * User has completely left
-         * the workspace.
-         */
-        const remainingUsers =
+        const users =
           getWorkspaceOnlineUsers(
-            workspaceId
+            user.workspaceId
           );
 
-        socket
-          .to(workspaceId)
-          .emit("user-left", {
-            userId,
-            onlineUsers: remainingUsers,
-          });
+        io.to(user.workspaceId).emit(
+          "user-left",
+          {
+            userId: user.userId,
+            onlineUsers: users,
+          }
+        );
 
         console.log(
-          `⚪ User ${userId} went offline in workspace ${workspaceId}`
-        );
-      } catch (error) {
-        console.error(
-          "Disconnect Error:",
-          error.message
+          `👋 User ${user.userId} disconnected`
         );
       }
+
+      console.log(
+        `❌ Socket Disconnected: ${socket.id}`
+      );
     });
   });
 };
