@@ -12,6 +12,8 @@ export class WorkspaceService {
   http = inject(HttpClient)
 private readonly workspaceUrl = `${envoironment.base_api}/api/workspaces`;
 private readonly creteWorkspaceUrl = `${envoironment.base_api}/api/workspaces`;
+private readonly updateWorkspaceUrl = `${envoironment.base_api}/api/workspaces`;
+private readonly deleteWorkspaceUrl = `${envoironment.base_api}/api/workspaces`;
   getAllWorkspaces(){
     return this.http.get<WorkspaceResponse>(this.workspaceUrl);
   }
@@ -19,5 +21,15 @@ private readonly creteWorkspaceUrl = `${envoironment.base_api}/api/workspaces`;
     return this.http.post(this.creteWorkspaceUrl,data);
 
   }
+  deleteWorkspace(id: string) {
+  return this.http.delete(`${this.deleteWorkspaceUrl}/${id}`);
+}
+
+updateWorkspace(id: string, data: any) {
+  return this.http.put(
+    `${this.updateWorkspaceUrl}/${id}`,
+    data
+  );
+}
 
 }

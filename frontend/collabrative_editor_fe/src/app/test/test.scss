@@ -1,0 +1,26 @@
+.card{
+    height: 120px;
+    width: 380px;
+    background-color: red;
+    padding: 2px;
+    border-radius: 10px;
+}
+.up{
+    height: 60%;
+    background-color: blue;
+    display: flex;
+}
+.up .left{
+    background-color: black;
+    width: 25%;
+    height: 100%;
+}
+.up .right{
+      background-color: rgb(154, 69, 69);
+    width: 50%;
+    height: 100%;
+}
+.down{
+    height: 40%;
+    background-color: green;
+}

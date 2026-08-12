@@ -4,7 +4,7 @@ import { WorkspaceCard } from '../../../../shared/components/workspace-card/work
 import { Workspace } from '../../../workspace/models/workspace.model';
 import { CreateWorkspaceDialog } from '../../../workspace/components/create-workspace-dialog/create-workspace-dialog';
 import { MatDialog } from '@angular/material/dialog';
-
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
   styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit{
+ 
   ngOnInit(): void {
     
    this.getAllWorkspace()
@@ -54,6 +55,11 @@ const dialogRef = this.dialog.open(CreateWorkspaceDialog, {
   })
  }
 
+openEditWorkspaceDialog(workspace: Workspace) {
+  const dialogRef = this.dialog.open(CreateWorkspaceDialog, {
+    data: workspace
+  });
+}
 
 
 }

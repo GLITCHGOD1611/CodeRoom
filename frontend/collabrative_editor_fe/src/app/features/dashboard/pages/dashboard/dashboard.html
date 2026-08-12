@@ -27,9 +27,10 @@
   <div class="content">
     @for (workspace of workspaces; track workspace._id) {
 
-  <app-workspace-card
-    [workspace]="workspace">
-  </app-workspace-card>
+ <app-workspace-card
+  [workspace]="workspace"
+  (edit)="openEditWorkspaceDialog($event)">
+</app-workspace-card>
 
 }
   </div>
