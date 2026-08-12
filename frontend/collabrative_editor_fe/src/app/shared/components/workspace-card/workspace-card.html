@@ -1,4 +1,5 @@
-<div class="workspace-card container-fluid">
+<div  class="workspace-card container-fluid"
+  (click)="openWorkspace()">
 
     <div class="right">
       <div class="container text-left">
@@ -21,19 +22,19 @@
     </div>
     <div class="col" id="date" >
       <button
-  mat-icon-button
+  class="workspace-menu-btn"
   [matMenuTriggerFor]="menu">
   ⋮
 </button>
 
-<mat-menu #menu="matMenu">
+<mat-menu #menu="matMenu" class="workspace-menu">
   <button mat-menu-item (click)="editWorkspace()">
-  Edit
-</button>
-
-  <button mat-menu-item>
-    Delete
+    Edit
   </button>
+
+  <button mat-menu-item (click)="deleteWorkspace()">
+  Delete
+</button>
 </mat-menu>
     </div>
 

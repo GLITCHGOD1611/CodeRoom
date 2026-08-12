@@ -1,0 +1,56 @@
+<h2>Create File</h2>
+
+<form #form="ngForm">
+
+  <div>
+    <label>File Name</label>
+
+    <input
+      type="text"
+      name="name"
+      [(ngModel)]="file.name"
+      required
+      placeholder="e.g. main.js">
+  </div>
+
+  <br>
+
+  <div>
+    <label>Language</label>
+
+    <select
+      name="language"
+      [(ngModel)]="file.language"
+      required>
+
+      <option value="javascript">JavaScript</option>
+      <option value="typescript">TypeScript</option>
+      <option value="python">Python</option>
+      <option value="java">Java</option>
+      <option value="cpp">C++</option>
+      <option value="c">C</option>
+      <option value="html">HTML</option>
+      <option value="css">CSS</option>
+      <option value="json">JSON</option>
+
+    </select>
+  </div>
+
+  <br>
+
+  <div>
+    <button
+      type="button"
+      (click)="dialogRef.close(false)">
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      [disabled]="form.invalid"
+      (click)="createFile()">
+      Create
+    </button>
+  </div>
+
+</form>

@@ -48,3 +48,24 @@
     width: 10px;
 }
 
+.workspace-menu-btn {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font-size: 22px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: all 0.2s ease;
+}
+
+.workspace-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}

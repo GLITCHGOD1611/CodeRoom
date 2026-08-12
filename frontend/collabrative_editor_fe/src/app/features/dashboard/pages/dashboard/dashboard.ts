@@ -5,10 +5,12 @@ import { Workspace } from '../../../workspace/models/workspace.model';
 import { CreateWorkspaceDialog } from '../../../workspace/components/create-workspace-dialog/create-workspace-dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { ConfirmDeleteDialog } from '../../../workspace/components/confirm-delete-dialog/confirm-delete-dialog/confirm-delete-dialog';
+
 
 @Component({
   selector: 'app-dashboard',
-  imports: [WorkspaceCard],
+  imports: [WorkspaceCard,ConfirmDeleteDialog ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -56,8 +58,38 @@ const dialogRef = this.dialog.open(CreateWorkspaceDialog, {
  }
 
 openEditWorkspaceDialog(workspace: Workspace) {
+
   const dialogRef = this.dialog.open(CreateWorkspaceDialog, {
     data: workspace
+  });
+
+  dialogRef.afterClosed().subscribe((result) => {
+
+    if (result) {
+      this.getAllWorkspace();
+    }
+
+  });
+}
+
+
+deleteWorkspace(id: string) {
+
+  const dialogRef = this.dialog.open(ConfirmDeleteDialog);
+
+  dialogRef.afterClosed().subscribe((result) => {
+
+    if (result) {
+      this.workspaceService.deleteWorkspace(id).subscribe({
+    next : (res)=>{
+      this.getAllWorkspace();
+    },
+    error : (err)=>{
+
+    }
+  })
+    }
+
   });
 }
 

@@ -1,19 +1,19 @@
 <div class="outer">
 
-  <h2>Create Workspace</h2>
+  <h2>
+    @if (isEditMode) {
+    Edit Workspace
+    } @else {
+    Create Workspace
+    }
+  </h2>
 
   <form #workspaceForm="ngForm" (ngSubmit)="createWorkspace(workspaceForm)">
 
     <div>
 
 
-     <input
-  type="text"
-  name="name"
-  [(ngModel)]="workspace.name"
-  required
-  minlength="3"
-  placeholder="Workspace Name">
+      <input type="text" name="name" [(ngModel)]="workspace.name" required minlength="3" placeholder="Workspace Name">
     </div>
 
     <br>
@@ -27,14 +27,22 @@
     <br>
     <div class="buttons">
 
-     <button type="button" (click)="dialogRef.close(false)">
-  Cancel
-</button>
+      <button type="button" (click)="dialogRef.close(false)">
+        Cancel
+      </button>
       <button type="submit" [disabled]="loading">
         @if (loading) {
+        @if (isEditMode) {
+        Updating...
+        } @else {
         Creating...
+        }
+        } @else {
+        @if (isEditMode) {
+        Update
         } @else {
         Create
+        }
         }
       </button>
 

@@ -70,3 +70,26 @@ color: #87d3a3a6;}
     color: #87d3a3a6 !important;
     opacity: 1;
 }
+
+.workspace-menu {
+  --mat-menu-container-color: rgba(15, 35, 30, 0.95);
+  --mat-menu-item-label-text-color: white;
+}
+
+.workspace-menu .mat-mdc-menu-item {
+  color: white !important;
+  background: transparent !important;
+}
+
+.workspace-menu .mat-mdc-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.workspace-menu .mat-mdc-menu-panel {
+  background: rgba(15, 40, 34, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}

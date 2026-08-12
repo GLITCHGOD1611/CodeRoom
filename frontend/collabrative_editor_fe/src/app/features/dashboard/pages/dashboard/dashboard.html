@@ -29,7 +29,8 @@
 
  <app-workspace-card
   [workspace]="workspace"
-  (edit)="openEditWorkspaceDialog($event)">
+  (edit)="openEditWorkspaceDialog($event)"
+  (delete)="deleteWorkspace($event)">
 </app-workspace-card>
 
 }

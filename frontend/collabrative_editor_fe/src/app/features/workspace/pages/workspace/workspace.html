@@ -1,0 +1,45 @@
+<h2>Workspace Files</h2>
+<button type="button" (click)="openCreateFileDialog()">
+  + Create File
+</button>
+
+@if (files.length === 0) {
+  <p>No files found.</p>
+} @else {
+  <div>
+  @for (file of files; track file._id) {
+  <div>
+
+    <span (click)="openFile(file._id)">
+      📄 {{ file.name }}
+      <span>({{ file.language }})</span>
+    </span>
+
+    <button
+      type="button"
+      (click)="renameFile(file, $event)">
+      Rename
+    </button>
+
+    <button
+      type="button"
+      (click)="deleteFile(file._id, $event)">
+      Delete
+    </button>
+
+  </div>
+}
+  </div>
+}
+<button
+  type="button"
+  (click)="saveFile()"
+  [disabled]="!selectedFile">
+  Save
+</button>
+
+<app-code-editor
+  [fileContent]="selectedFile?.content ?? ''"
+  (codeChange)="onCodeChange($event)">
+</app-code-editor>
+
