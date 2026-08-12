@@ -7,3 +7,5 @@ create->/api/workspaces
 update->/api/workspaces/:id
 delete->/api/workspaces/:id
 Get Workspace By ID->/api/workspaces/:id
+
+file->
