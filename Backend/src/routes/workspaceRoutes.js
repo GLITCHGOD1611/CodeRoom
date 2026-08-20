@@ -10,6 +10,7 @@ const {
   getWorkspaceById,
   updateWorkspace,
   deleteWorkspace,
+  addMember,
 } = require("../controllers/workspaceController");
 
 router.post("/", protect, createWorkspace);
@@ -21,5 +22,7 @@ router.get("/:id", protect, getWorkspaceById);
 router.put("/:id", protect, updateWorkspace);
 
 router.delete("/:id", protect, deleteWorkspace);
+
+router.post("/:id/members", protect, addMember);
 
 module.exports = router;

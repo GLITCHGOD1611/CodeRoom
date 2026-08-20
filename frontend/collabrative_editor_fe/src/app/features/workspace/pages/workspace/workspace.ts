@@ -8,6 +8,8 @@ import {
 } from '../../../file/models/file.model';
 import { CreateFileDialog } from '../../../file/components/create-file-dialog/create-file-dialog';
 import { CodeEditor } from '../../../../shared/components/code-editor/code-editor';
+import { SocketService } from '../../../../shared/services/socket';
+import { WorkspaceService } from '../../services/workspace';
 
 @Component({
   selector: 'app-workspace',
@@ -21,12 +23,28 @@ export class Workspace implements OnInit {
   fileService = inject(FileService);
   files: WorkspaceFile[] = [];
   dialog = inject(MatDialog);
+  socketService = inject(SocketService);
+  workspaceService = inject(WorkspaceService)
 
   selectedFile: WorkspaceFile | null = null;
 
 
 
 ngOnInit(): void {
+
+  this.socketService.connect();
+
+  const workspaceId = this.route.snapshot.paramMap.get('id');
+
+
+  this.listenForCodeUpdates();
+
+  if (workspaceId) {
+    this.socketService.onConnect(() => {
+      this.socketService.joinWorkspace(workspaceId);
+    });
+  }
+
   this.getWorkspaceFiles();
 }
 
@@ -179,4 +197,50 @@ renameFile(file: WorkspaceFile, event: Event) {
   });
 
 }
+
+
+listenForCodeUpdates() {
+
+  this.socketService.onCodeUpdated((data) => {
+
+    console.log('🔥 Code updated from another user:', data);
+
+  });
+
+}
+
+
+testAddMember() {
+
+  const workspaceId = this.route.snapshot.paramMap.get('id');
+
+  if (!workspaceId) {
+    console.error('Workspace ID not found');
+    return;
+  }
+
+  const username = prompt('Enter username to add:');
+
+  if (!username) {
+    return;
+  }
+
+  this.workspaceService.addMember(
+    workspaceId,
+    username
+  ).subscribe({
+
+    next: (res) => {
+      console.log('✅ Member added:', res);
+    },
+
+    error: (err) => {
+      console.error('❌ Failed to add member:', err);
+    }
+
+  });
+}
+
+
+
 }

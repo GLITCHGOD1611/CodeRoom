@@ -32,4 +32,11 @@ updateWorkspace(id: string, data: any) {
   );
 }
 
+addMember(workspaceId: string, username: string) {
+  return this.http.post(
+    `${this.workspaceUrl}/${workspaceId}/members`,
+    { username }
+  );
+}
+
 }

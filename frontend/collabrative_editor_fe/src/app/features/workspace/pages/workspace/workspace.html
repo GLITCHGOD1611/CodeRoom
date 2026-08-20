@@ -38,6 +38,12 @@
   Save
 </button>
 
+<button
+  type="button"
+  (click)="testAddMember()">
+  Add Test Member
+</button>
+
 <app-code-editor
   [fileContent]="selectedFile?.content ?? ''"
   (codeChange)="onCodeChange($event)">
