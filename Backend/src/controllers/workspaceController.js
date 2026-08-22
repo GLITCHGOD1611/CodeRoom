@@ -1,13 +1,17 @@
-
 const Workspace = require("../models/Workspace");
 const User = require("../models/User");
 
-// Create Workspace
+/*
+|--------------------------------------------------------------------------
+| CREATE WORKSPACE
+|--------------------------------------------------------------------------
+*/
+
 const createWorkspace = async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, isPublic } = req.body;
 
-    if (!name) {
+    if (!name || !name.trim()) {
       return res.status(400).json({
         success: false,
         message: "Workspace name is required",
@@ -15,52 +19,96 @@ const createWorkspace = async (req, res) => {
     }
 
     const workspace = await Workspace.create({
-      name,
-      description,
+      name: name.trim(),
+      description: description
+        ? description.trim()
+        : "",
       owner: req.user._id,
+      members: [req.user._id],
+      isPublic: Boolean(isPublic),
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
+      message: "Workspace created successfully",
       workspace,
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error(
+      "Create Workspace Error:",
+      error.message
+    );
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to create workspace",
     });
   }
 };
 
-// Get All Workspaces
+/*
+|--------------------------------------------------------------------------
+| GET USER WORKSPACES
+|--------------------------------------------------------------------------
+*/
+
 const getWorkspaces = async (req, res) => {
   try {
-    const workspaces = await Workspace.find({
-  $or: [
-    { owner: req.user._id },
-    { members: req.user._id },
-  ],
-});
+    const userId = req.user._id;
 
-    res.status(200).json({
+    const workspaces = await Workspace.find({
+      $or: [
+        { owner: userId },
+        { members: userId },
+      ],
+    })
+      .populate(
+        "owner",
+        "username email"
+      )
+      .populate(
+        "members",
+        "username email"
+      )
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
       success: true,
       count: workspaces.length,
       workspaces,
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error(
+      "Get Workspaces Error:",
+      error.message
+    );
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to get workspaces",
     });
   }
 };
 
-// Get Workspace By ID
+/*
+|--------------------------------------------------------------------------
+| GET WORKSPACE BY ID
+|--------------------------------------------------------------------------
+*/
+
 const getWorkspaceById = async (req, res) => {
   try {
-    const workspace = await Workspace.findById(req.params.id);
+    const { id } = req.params;
+
+    const workspace = await Workspace.findById(id)
+      .populate(
+        "owner",
+        "username email"
+      )
+      .populate(
+        "members",
+        "username email"
+      );
 
     if (!workspace) {
       return res.status(404).json({
@@ -69,23 +117,70 @@ const getWorkspaceById = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    const userId =
+      req.user._id.toString();
+
+    const isOwner =
+      workspace.owner._id.toString() ===
+      userId;
+
+    const isMember =
+      workspace.members.some(
+        (member) =>
+          member._id.toString() === userId
+      );
+
+    /*
+    | Public workspace can be viewed
+    */
+
+    if (
+      !workspace.isPublic &&
+      !isOwner &&
+      !isMember
+    ) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "You do not have access to this workspace",
+      });
+    }
+
+    return res.status(200).json({
       success: true,
       workspace,
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error(
+      "Get Workspace Error:",
+      error.message
+    );
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to get workspace",
     });
   }
 };
 
-// Update Workspace
+/*
+|--------------------------------------------------------------------------
+| UPDATE WORKSPACE
+|--------------------------------------------------------------------------
+*/
+
 const updateWorkspace = async (req, res) => {
   try {
-    const workspace = await Workspace.findById(req.params.id);
+    const { id } = req.params;
+
+    const {
+      name,
+      description,
+      isPublic,
+    } = req.body;
+
+    const workspace =
+      await Workspace.findById(id);
 
     if (!workspace) {
       return res.status(404).json({
@@ -94,153 +189,261 @@ const updateWorkspace = async (req, res) => {
       });
     }
 
-    if (workspace.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied",
-      });
-    }
-    
-    workspace.name = req.body.name || workspace.name;
-    workspace.description =
-      req.body.description || workspace.description;
+    /*
+    | Only owner can update workspace
+    */
 
-    await workspace.save();
-
-    res.status(200).json({
-      success: true,
-      workspace,
-    });
-
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-// Delete Workspace
-const deleteWorkspace = async (req, res) => {
-  try {
-    const workspace = await Workspace.findById(req.params.id);
-
-    if (!workspace) {
-      return res.status(404).json({
-        success: false,
-        message: "Workspace not found",
-      });
-    }
-
-    if (workspace.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied",
-      });
-    }
-
-    await workspace.deleteOne();
-
-    res.status(200).json({
-      success: true,
-      message: "Workspace deleted successfully",
-    });
-
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-
-  
-};
-
-// Add Member to Workspace
-const addMember = async (req, res) => {
-  try {
-    const { username } = req.body;
-
-    if (!username) {
-      return res.status(400).json({
-        success: false,
-        message: "Username is required",
-      });
-    }
-
-    const workspace = await Workspace.findById(req.params.id);
-
-    if (!workspace) {
-      return res.status(404).json({
-        success: false,
-        message: "Workspace not found",
-      });
-    }
-
-    // Only owner can add members
     if (
       workspace.owner.toString() !==
       req.user._id.toString()
     ) {
       return res.status(403).json({
         success: false,
-        message: "Only the workspace owner can add members",
+        message:
+          "Only the workspace owner can update it",
       });
     }
 
-    const user = await User.findOne({ username });
+    if (
+      name !== undefined
+    ) {
+      if (!name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Workspace name cannot be empty",
+        });
+      }
 
-    if (!user) {
+      workspace.name =
+        name.trim();
+    }
+
+    if (
+      description !== undefined
+    ) {
+      workspace.description =
+        description.trim();
+    }
+
+    if (
+      isPublic !== undefined
+    ) {
+      workspace.isPublic =
+        Boolean(isPublic);
+    }
+
+    await workspace.save();
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Workspace updated successfully",
+      workspace,
+    });
+  } catch (error) {
+    console.error(
+      "Update Workspace Error:",
+      error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update workspace",
+    });
+  }
+};
+
+/*
+|--------------------------------------------------------------------------
+| DELETE WORKSPACE
+|--------------------------------------------------------------------------
+*/
+
+const deleteWorkspace = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const workspace =
+      await Workspace.findById(id);
+
+    if (!workspace) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "Workspace not found",
       });
     }
 
-    // Don't allow owner to add themselves
+    /*
+    | Only owner can delete
+    */
+
     if (
-      user._id.toString() ===
-      workspace.owner.toString()
+      workspace.owner.toString() !==
+      req.user._id.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Only the workspace owner can delete it",
+      });
+    }
+
+    await Workspace.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Workspace deleted successfully",
+    });
+  } catch (error) {
+    console.error(
+      "Delete Workspace Error:",
+      error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete workspace",
+    });
+  }
+};
+
+/*
+|--------------------------------------------------------------------------
+| ADD MEMBER
+|--------------------------------------------------------------------------
+*/
+
+const addMember = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    /*
+    | Accept username from body
+    */
+
+    const {
+      username,
+    } = req.body;
+
+    if (
+      !username ||
+      !username.trim()
     ) {
       return res.status(400).json({
         success: false,
-        message: "Owner is already part of the workspace",
+        message:
+          "Username is required",
       });
     }
 
-    // Check if already member
-    const alreadyMember = workspace.members.some(
-      (memberId) =>
-        memberId.toString() === user._id.toString()
-    );
+    /*
+    | Find workspace
+    */
+
+    const workspace =
+      await Workspace.findById(id);
+
+    if (!workspace) {
+      return res.status(404).json({
+        success: false,
+        message:
+          "Workspace not found",
+      });
+    }
+
+    /*
+    | Only owner can add members
+    */
+
+    if (
+      workspace.owner.toString() !==
+      req.user._id.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Only the workspace owner can add members",
+      });
+    }
+
+    /*
+    | Find user
+    */
+
+    const member =
+      await User.findOne({
+        username:
+          username.trim(),
+      });
+
+    if (!member) {
+      return res.status(404).json({
+        success: false,
+        message:
+          "User not found",
+      });
+    }
+
+    /*
+    | Check if already member
+    */
+
+    const alreadyMember =
+      workspace.members.some(
+        (userId) =>
+          userId.toString() ===
+          member._id.toString()
+      );
 
     if (alreadyMember) {
       return res.status(400).json({
         success: false,
-        message: "User is already a member",
+        message:
+          "User is already a member",
       });
     }
 
-    workspace.members.push(user._id);
+    /*
+    | Add member
+    */
+
+    workspace.members.push(
+      member._id
+    );
 
     await workspace.save();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: "Member added successfully",
+      message:
+        "Member added successfully",
       member: {
-        _id: user._id,
-        username: user.username,
+        _id: member._id,
+        username: member.username,
       },
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error(
+      "Add Member Error:",
+      error.message
+    );
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message:
+        "Failed to add member",
     });
   }
 };
+
+/*
+|--------------------------------------------------------------------------
+| EXPORT CONTROLLERS
+|--------------------------------------------------------------------------
+*/
+
 module.exports = {
   createWorkspace,
   getWorkspaces,
